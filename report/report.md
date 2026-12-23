@@ -1,6 +1,6 @@
 # Zippto Night Owl: are late-night orders making or losing money?
 
-*Data Analyst (Gen AI) · Round 2 · Dashboard: `<YOUR STREAMLIT LINK>` · Code: `<YOUR GITHUB LINK>`*
+*Data Analyst (Gen AI) · Round 2 · Dashboard: <https://zippto-night-owl-jayasankar.streamlit.app> · Code: <https://github.com/jayasankarcse/zippto-night-owl>*
 
 ## CFO memo (1 page)
 
@@ -177,7 +177,7 @@ The trend is −4.3 points per week (p = 0.002). By week 16 the effect is gone (
 
 ## 6. Dashboard (M5)
 
-The dashboard runs on Streamlit at `<YOUR STREAMLIT LINK>`.
+The dashboard runs on Streamlit at <https://zippto-night-owl-jayasankar.streamlit.app>.
 
 **Filters:** city, hour band, week range and experiment group.
 
@@ -223,6 +223,7 @@ The dashboard runs on Streamlit at `<YOUR STREAMLIT LINK>`.
 1. **The discount check.** In early profiling the AI flagged 163 "delivered orders where discount > GMV" and proposed logging them as a pricing issue ("flat Rs 75 coupon on small baskets"). That was wrong: all 163 were test orders (GMV Rs 1). After test orders were removed, the count was 0. I caught it because the data-quality log printed 0 for that line, so I removed the claim.
 2. **The forecast model.** The AI's first forecast (trend + weekday regression) looked rigorous. But on a 2-week backtest it lost to a naive "same as last week" forecast (4.4% vs 3.5% MAPE). If I had not added the benchmark, I would have reported the weaker model as the forecast.
 3. **Refund timing.** A first query bucketed refunds by the refund row's own timestamp. That misplaces 4,310 refunds, so night and day refund rates would have been wrong. I changed it to attribute each refund to its original order.
+4. **The deployed dashboard.** The AI-written dashboard passed every local test, then crashed on its first deploy to Streamlit Cloud with a DuckDB `ResourceInUseException`. It shared one database connection across all visitors' sessions, and that connection can only run one query at a time. Locally only one session ever ran, so it never showed up. I fixed it with one cursor per query and confirmed the fix with eight threads querying at once.
 
 ## 9. Reproduce
 

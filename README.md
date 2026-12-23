@@ -2,7 +2,7 @@
 
 Data Analyst (Gen AI) · Round 2 build.
 
-- **Live dashboard:** `<YOUR STREAMLIT LINK>`
+- **Live dashboard:** https://zippto-night-owl-jayasankar.streamlit.app
 - **Report + CFO memo:** [`report/report.pdf`](report/report.pdf)
 - **Answer table (12 questions + SQL):** [`outputs/answers.md`](outputs/answers.md)
 
