@@ -118,12 +118,12 @@ with tabs[0]:
         fig = px.bar(wk, x="week_no", y="orders", color="period", color_discrete_map=PERIOD_COLORS,
                      title="Orders per week, night vs day")
         fig.update_traces(marker_line_width=0)
-        a.plotly_chart(base_layout(fig, y_title="orders"), use_container_width=True)
+        a.plotly_chart(base_layout(fig, y_title="orders"), width="stretch")
         fig = px.line(wk, x="week_no", y="cm_per_order", color="period", color_discrete_map=PERIOD_COLORS,
                       markers=True, title="Contribution margin per order (Rs) by week")
         fig.add_hline(y=0, line_color="#7a7a7a", line_width=1)
         fig.update_traces(line_width=2, marker_size=8)
-        b.plotly_chart(base_layout(fig, y_title="Rs per order"), use_container_width=True)
+        b.plotly_chart(base_layout(fig, y_title="Rs per order"), width="stretch")
 
         hr = q(f"""SELECT order_hour, COUNT(*) orders, AVG(contribution_margin) cm,
                           100*AVG(on_time::INT) on_time
@@ -134,7 +134,7 @@ with tabs[0]:
                      hover_data={"orders": ":,", "on_time": ":.1f", "sign": False},
                      title="Margin per order by hour of day (Rs)")
         fig.update_layout(showlegend=False)
-        st.plotly_chart(base_layout(fig, 300, "Rs per order"), use_container_width=True)
+        st.plotly_chart(base_layout(fig, 300, "Rs per order"), width="stretch")
         st.caption("Night margin includes each order's share of the Rs 2,300 store-night cost.")
 
 # ================================================================== DRILL-DOWN
@@ -145,7 +145,7 @@ with tabs[1]:
                            ROUND(100*AVG(on_time::INT),1) on_time_pct,
                            ROUND(100*SUM(refund_amount)/SUM(gmv),2) refund_rate_pct
                     FROM orders WHERE {WHERE} GROUP BY 1 ORDER BY gmv DESC""", PARAMS)
-    st.dataframe(by_city, hide_index=True, use_container_width=True)
+    st.dataframe(by_city, hide_index=True, width="stretch")
     pick = st.selectbox("Drill into a city", by_city.city.tolist() or cities)
     by_store = q(f"""SELECT store_id, COUNT(*) orders, COUNT(*) FILTER (WHERE is_night) night_orders,
                             ROUND(AVG(gmv),2) aov, ROUND(SUM(contribution_margin)/COUNT(*),2) cm_per_order,
@@ -153,7 +153,7 @@ with tabs[1]:
                                   / NULLIF(COUNT(*) FILTER (WHERE is_night),0),2) night_cm_per_order,
                             ROUND(100*AVG(on_time::INT),1) on_time_pct
                      FROM orders WHERE {WHERE} AND city = ? GROUP BY 1 ORDER BY 1""", PARAMS + [pick])
-    st.dataframe(by_store, hide_index=True, use_container_width=True)
+    st.dataframe(by_store, hide_index=True, width="stretch")
     stores_with_nights = by_store[by_store.night_orders > 0].store_id.tolist()
     if stores_with_nights:
         s = st.selectbox("Drill into a night-enabled store", stores_with_nights)
@@ -165,7 +165,7 @@ with tabs[1]:
         fig.update_traces(marker_color=NIGHT, marker_line_width=0)
         fig.add_hline(y=be, line_dash="dash", line_color="#191919",
                       annotation_text=f"break-even at Rs 25 fee ≈ {be:.0f} orders", annotation_position="top left")
-        st.plotly_chart(base_layout(fig, 320, "night orders"), use_container_width=True)
+        st.plotly_chart(base_layout(fig, 320, "night orders"), width="stretch")
     else:
         st.info("No night orders for this city under the current filters (night-enabled stores are 00-03).")
 
@@ -193,15 +193,15 @@ with tabs[2]:
                                      increasing=dict(marker_color=POS), decreasing=dict(marker_color=NEG),
                                      totals=dict(marker_color="#666666"), connector=dict(line_color="#bdbdbd")))
         fig.update_layout(title=f"{label}: Rs {row['cm_per_order']:,.2f}/order", showlegend=False)
-        col.plotly_chart(base_layout(fig, 420, "Rs per order"), use_container_width=True)
+        col.plotly_chart(base_layout(fig, 420, "Rs per order"), width="stretch")
     st.markdown("**By hour band**")
-    st.dataframe(hb, hide_index=True, use_container_width=True)
+    st.dataframe(hb, hide_index=True, width="stretch")
     st.markdown("**Refund sensitivity** (the brief's margin ignores refunds; two bounds)")
-    st.dataframe(csv("m2_refund_sensitivity.csv"), hide_index=True, use_container_width=True)
+    st.dataframe(csv("m2_refund_sensitivity.csv"), hide_index=True, width="stretch")
     st.markdown("**By city (night vs day)**")
-    st.dataframe(csv("m2_by_city.csv"), hide_index=True, use_container_width=True)
+    st.dataframe(csv("m2_by_city.csv"), hide_index=True, width="stretch")
     st.markdown("**Store-night break-even** (Rs 2,300 fixed cost ÷ margin per order before store cost)")
-    st.dataframe(csv("city_breakeven.csv"), hide_index=True, use_container_width=True)
+    st.dataframe(csv("city_breakeven.csv"), hide_index=True, width="stretch")
 
 # ================================================================== EXPERIMENT
 with tabs[3]:
@@ -218,8 +218,8 @@ with tabs[3]:
     fig.add_vline(x=0, line_color="#7a7a7a")
     fig.update_layout(title="Lift vs control with 95% CI (%)", hovermode="closest")
     fig.update_yaxes(autorange="reversed")
-    st.plotly_chart(base_layout(fig, 420), use_container_width=True)
-    st.dataframe(eff.round(4), hide_index=True, use_container_width=True)
+    st.plotly_chart(base_layout(fig, 420), width="stretch")
+    st.dataframe(eff.round(4), hide_index=True, width="stretch")
 
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=list(wkl.week_no) + list(wkl.week_no[::-1]),
@@ -231,9 +231,9 @@ with tabs[3]:
     sl = summ["weekly_lift_slope"]
     fig.update_layout(title=f"Novelty check: lift in night orders/user by week "
                             f"(trend {sl['slope_pct_points_per_week']:.1f} pts/week, p = {sl['p_value']:.3f})")
-    st.plotly_chart(base_layout(fig, 340, "lift %"), use_container_width=True)
+    st.plotly_chart(base_layout(fig, 340, "lift %"), width="stretch")
     st.markdown("**Randomisation checks**")
-    st.dataframe(bal.round(4), hide_index=True, use_container_width=True)
+    st.dataframe(bal.round(4), hide_index=True, width="stretch")
     sc = summ["rollout_scenarios_per_night"]
     st.markdown(f"**Roll-out economics per night (all 42k users, store cost fixed at Rs {sc['everyone_pays_25']['store_cost_per_night']:,.0f}):** "
                 f"everyone pays Rs 25 → Rs {sc['everyone_pays_25']['cm_per_night_after_store']:,.0f}/night; "
@@ -245,13 +245,13 @@ with tabs[4]:
     ans = js("answers.json")
     for qid, a in ans.items():
         with st.expander(f"{qid}. {a['title']}", expanded=True):
-            st.dataframe(pd.DataFrame(a["result"]), hide_index=True, use_container_width=True)
+            st.dataframe(pd.DataFrame(a["result"]), hide_index=True, width="stretch")
             st.code(a["sql"], language="sql")
 
 # ================================================================== DATA QUALITY
 with tabs[5]:
     st.subheader("Data quality log (M1)")
-    st.dataframe(csv("data_quality_log.csv"), hide_index=True, use_container_width=True)
+    st.dataframe(csv("data_quality_log.csv"), hide_index=True, width="stretch")
     st.markdown("Raw 340,249 rows → **316,981** cleaned delivered orders. "
                 "Order of fixes: city map → UTC→IST → de-duplicate → drop tests → roll refunds onto orders → drop cancelled.")
 
@@ -265,7 +265,7 @@ with tabs[6]:
                              fill="toself", fillcolor="rgba(244,114,48,0.15)", line=dict(width=0), name="95% interval", hoverinfo="skip"))
     fig.add_trace(go.Scatter(x=fcd.night_date, y=fcd.forecast, name="forecast (trend + weekday)", line=dict(color=DAY, width=2)))
     fig.add_trace(go.Scatter(x=fcd.night_date, y=fcd.naive, name="naive (repeat last week)", line=dict(color="#666666", width=2, dash="dot")))
-    st.plotly_chart(base_layout(fig, 360, "night orders"), use_container_width=True)
+    st.plotly_chart(base_layout(fig, 360, "night orders"), width="stretch")
     st.dataframe(fcw.round(0), hide_index=True)
     st.caption(f"Model {meta['model']}: trend {meta['trend_pct_per_week']:.1f}%/week. Backtest on the last 2 weeks: "
                f"MAPE {meta['backtest_mape_model_pct']:.1f}% (model) vs {meta['backtest_mape_naive_pct']:.1f}% (naive). "
@@ -278,6 +278,25 @@ with tabs[6]:
                 "No evidence of a day-time habit effect.")
 
 # ================================================================== ASK THE DATA
+CHAT_UNAVAILABLE = ("The chat is temporarily unavailable (the AI service could not be reached for this "
+                    "deployment). Every other tab works, and all 12 answers with their SQL are on the "
+                    "**12 answers** tab.")
+
+
+def chat_error_message(exc: Exception) -> tuple[str, bool]:
+    """Turn an API error into a short message for the viewer.
+    Returns (message, disable_chat_for_this_session). Account problems (no credit, bad
+    key, no access) won't fix themselves within a visit, so the chat input is hidden;
+    rate limits and outages are temporary, so the viewer may try again."""
+    import anthropic
+    if isinstance(exc, (anthropic.AuthenticationError, anthropic.PermissionDeniedError)):
+        return CHAT_UNAVAILABLE, True
+    if isinstance(exc, anthropic.BadRequestError) and "credit balance" in str(exc).lower():
+        return CHAT_UNAVAILABLE, True
+    if isinstance(exc, (anthropic.RateLimitError, anthropic.InternalServerError, anthropic.APIConnectionError)):
+        return "The AI service is busy right now. Please try again in a minute.", False
+    return "Sorry, that question could not be answered. Try rephrasing it.", False
+
 with tabs[7]:
     st.subheader("💬 Ask the data")
     st.caption("Claude writes DuckDB SQL, the app runs it read-only on the cleaned tables, and Claude "
@@ -290,6 +309,8 @@ with tabs[7]:
         os.environ["ANTHROPIC_API_KEY"] = key
     if not os.environ.get("ANTHROPIC_API_KEY"):
         st.info("Chat is off: no ANTHROPIC_API_KEY is set for this deployment.")
+    elif st.session_state.get("chat_down"):
+        st.warning(CHAT_UNAVAILABLE)
     else:
         from ask_data import ask, make_readonly_db
 
@@ -302,7 +323,7 @@ with tabs[7]:
                     "What is the night on-time % by city since launch?",
                     "How did night orders per week change after week 12 by experiment group?"]
         ex = st.columns(len(examples))
-        clicked = next((e for i, e in enumerate(examples) if ex[i].button(e, use_container_width=True)), None)
+        clicked = next((e for i, e in enumerate(examples) if ex[i].button(e, width="stretch")), None)
         for turn in st.session_state.chat:
             with st.chat_message(turn["role"]):
                 st.markdown(turn["content"])
@@ -318,7 +339,11 @@ with tabs[7]:
                 try:
                     out = ask(prompt, chat_db(), history)
                 except Exception as exc:
-                    out = {"answer": f"Sorry, the request failed: {type(exc).__name__}: {exc}", "queries": []}
+                    print(f"chat error: {type(exc).__name__}: {exc}", flush=True)  # full detail in the app logs only
+                    message, disable = chat_error_message(exc)
+                    st.session_state.chat_down = st.session_state.get("chat_down") or disable
+                    st.warning(message)
+                    st.stop()  # don't record the failed turn in the chat history
                 st.markdown(out["answer"])
                 for qq in out["queries"]:
                     with st.expander(f"SQL: {qq['purpose']}"):
