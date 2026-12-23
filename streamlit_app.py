@@ -52,7 +52,9 @@ def js(name: str) -> dict:
 
 
 def q(sql: str, params: list | None = None) -> pd.DataFrame:
-    return db().execute(sql, params or []).df()
+    # One cursor per query: the cached connection is shared by every visitor's
+    # session thread, and a single DuckDB connection cannot run two queries at once.
+    return db().cursor().execute(sql, params or []).df()
 
 
 def base_layout(fig, height=340, y_title=None):

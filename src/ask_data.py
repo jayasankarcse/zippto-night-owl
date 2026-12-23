@@ -107,7 +107,7 @@ def run_sql(con: duckdb.DuckDBPyConnection, sql: str) -> tuple[bool, str, object
     if not _ALLOWED.match(stmt) or ";" in stmt:
         return False, "Error: only a single SELECT or WITH query is allowed.", None
     try:
-        df = con.execute(stmt).df()
+        df = con.cursor().execute(stmt).df()  # own cursor: the connection is shared across sessions
     except Exception as exc:  # DuckDB errors go back to the model so it can fix the query
         return False, f"Error: {exc}", None
     shown = df.head(MAX_ROWS)
