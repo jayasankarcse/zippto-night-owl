@@ -1,0 +1,5 @@
+city,store_nights,orders_per_store_night,margin_per_order_before_store_fee25,margin_per_order_before_store_free,breakeven_orders_fee25,breakeven_orders_free,cm_per_night_order_if_fee25
+Bengaluru,224,45.0,61.83,38.37,37.2,59.9,10.67
+Mumbai,224,40.1,61.93,36.47,37.1,63.1,4.52
+Gurugram,224,23.4,61.08,36.49,37.7,63.0,-37.26
+Hyderabad,224,22.6,63.28,37.31,36.3,61.6,-38.52

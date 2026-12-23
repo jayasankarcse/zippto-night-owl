@@ -1,0 +1,22 @@
+{
+  "n_users": 42000,
+  "n_treatment": 21098,
+  "n_control": 20902,
+  "nights": 56,
+  "weekly_lift_slope": {
+    "slope_pct_points_per_week": -4.25794797681422,
+    "p_value": 0.0021533145059902032
+  },
+  "rollout_scenarios_per_night": {
+    "everyone_free_delivery": {
+      "variable_cm_per_night": 20865.78989240686,
+      "store_cost_per_night": 36800.0,
+      "cm_per_night_after_store": -15934.210107593139
+    },
+    "everyone_pays_25": {
+      "variable_cm_per_night": 30223.82990383695,
+      "store_cost_per_night": 36800.0,
+      "cm_per_night_after_store": -6576.170096163049
+    }
+  }
+}

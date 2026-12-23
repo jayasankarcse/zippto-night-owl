@@ -1,0 +1,10 @@
+{
+  "model": "log_orders ~ t + C(dow)",
+  "trend_pct_per_week": -1.370051912356518,
+  "trend_p_value": 9.615438409886717e-06,
+  "r2": 0.39538116438514814,
+  "backtest_mape_model_pct": 4.400721949024264,
+  "backtest_mape_naive_pct": 3.466118252263936,
+  "last_actual_week_orders": 3538,
+  "note": "weekly lo/hi are sums of daily 95% intervals: a conservative (wide) band"
+}
