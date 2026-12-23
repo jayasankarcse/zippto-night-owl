@@ -1,0 +1,9 @@
+issue,rows_affected,fix,rows_before,rows_after
+"City spellings (13 raw values for 4 cities: 'Bombay', 'BLR', 'Gurgaon', 'hyderabad ' ...)",102359,"lower + trim, then map through city_map to 4 canonical names",340249,340249
+UTC and IST timestamps mixed (legacy_pos writes UTC with 'Z'; app writes IST),102224,UTC rows + 5h30m; all times in IST before any night/day split,340249,340249
+Delivered orders that would flip night/day if UTC were left unfixed (why it matters),15779,"(impact check, fixed by the UTC row above)",,
+Duplicate order rows (same order_id twice; exact copies or app + legacy_pos copies),3702,"keep 1 row per order_id, prefer the app copy",340249,336547
+"Test orders (is_test=True, customer C_TEST_QA, ids 'T...', GMV Rs 1)",900,drop; all four signals agree,336547,335647
+"Refunds stored as separate negative rows (status REFUNDED, id '<order>-R')",10005,sum per original order -> refund_amount column; use the ORIGINAL order time,335647,
+Refunds whose own timestamp falls in a different night/day or launch bucket,4310,attribute by original order (refund_amount sits on the order row),,
+"Cancelled orders (no delivery, no revenue)",8661,excluded from delivered-order analysis,335647,316981

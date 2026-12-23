@@ -1,0 +1,9 @@
+city,period,orders,gmv_per_order,net_revenue_per_order,rider_pack_per_order,store_cost_per_order,cm_per_order
+Bengaluru,day,48679,574.42,138.8,41.81,0.0,96.98
+Mumbai,day,44353,575.08,138.96,41.82,0.0,97.14
+Hyderabad,day,25581,575.15,138.94,41.8,0.0,97.14
+Gurugram,day,25770,577.5,139.44,41.81,0.0,97.63
+Hyderabad,night,5061,478.21,114.65,65.0,101.8,-52.14
+Gurugram,night,5239,471.39,112.68,65.0,98.34,-50.65
+Mumbai,night,8973,472.94,113.01,65.0,57.42,-9.41
+Bengaluru,night,10070,477.32,114.39,65.0,51.16,-1.77

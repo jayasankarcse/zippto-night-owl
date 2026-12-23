@@ -1,0 +1,6 @@
+hour_band,orders,gmv_per_order,discount_per_order,goods_margin_per_order,delivery_fee_per_order,net_revenue_per_order,rider_cost_per_order,packaging_per_order,cm_before_store_per_order,store_cost_per_order,cm_per_order,cm_total
+1 Night 00-04,29343,475.08,10.84,102.13,11.58,113.71,58.0,7.0,48.71,70.23,-21.52,-631513.0
+2 Morning 06-12,30545,573.51,11.63,123.61,15.0,138.61,34.0,7.0,97.61,0.0,97.61,2981613.0
+3 Afternoon 12-17,39435,579.37,11.73,124.88,15.0,139.88,34.0,7.0,98.88,0.0,98.88,3899385.0
+4 Evening 17-22,59747,573.48,11.77,123.58,15.0,138.58,34.0,7.0,97.58,0.0,97.58,5829943.0
+5 Late 22-24,14656,575.48,11.74,124.02,15.0,139.02,42.0,7.0,90.02,0.0,90.02,1319373.0
