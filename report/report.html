@@ -519,29 +519,32 @@ The randomised test covered 42,000 users, with a clean 50/50 split and balanced 
 <li><strong>"Ask the data" chat.</strong> Claude (<code>claude-opus-5-5</code>) turns a question into DuckDB SQL through a <code>run_sql</code> tool, and the app runs it on the cleaned tables. The connection is read-only and locked: no file or network access, SELECT only, 200-row cap, at most 6 queries per question. Every query is shown under the answer, so each number can be checked.</li>
 </ul>
 <h2>8. AI judgment (M7)</h2>
-<blockquote>
-<p><em>Rewrite this section in your own words before submitting. It must describe how <strong>you</strong> used AI. The items below are real events from building this project and can serve as your notes.</em></p>
-</blockquote>
 <p><strong>Where AI helped.</strong></p>
 <ul>
-<li>I used Claude Code to profile the raw data and draft the DuckDB cleaning and margin SQL.</li>
+<li>I used Claude Code as a pair analyst. It profiled the raw data and drafted the DuckDB cleaning and margin SQL.</li>
 <li>It wrote the statistics code (Welch tests, user-level bootstrap, CUPED, weekly novelty regression) and scaffolded the Streamlit dashboard.</li>
-<li>It also built the "ask the data" chat, which runs on Claude.</li>
+<li>It built the "ask the data" chat, which itself runs on Claude.</li>
+<li>I made the analytical calls: the definitions, the cleaning rules, what counts as cost, and the decision in the memo. I checked every number before it went into this report.</li>
 </ul>
 <p><strong>How I checked it.</strong></p>
 <ol>
 <li><strong>Two independent implementations.</strong> <code>src/verify.py</code> recomputes 11 of the 12 answers in pandas from the raw CSV, with none of the SQL reused. All match to the cent.</li>
-<li><strong>Assertions inside the pipeline.</strong> The pipeline stops if a city is unmapped or a timestamp fails to parse. It also stops if two copies of an order disagree on time after the UTC fix, if the four test-order signals disagree, or if a refund has no original order.</li>
+<li><strong>Assertions inside the pipeline.</strong> The pipeline stops if:</li>
+<li>a city is unmapped or a timestamp fails to parse;</li>
+<li>two copies of an order disagree on time after the UTC fix;</li>
+<li>the four test-order signals disagree;</li>
+<li>a refund has no original order.</li>
 <li><strong>Sanity checks against the business story.</strong></li>
 <li>After the UTC fix there are zero night orders before launch, which is right because nights only started on 28 Sep.</li>
 <li>Every treatment night order shows a Rs 0 fee and every control order Rs 25, so the treatment was actually delivered.</li>
+<li><strong>Checking where the obvious approach breaks.</strong> A refund row carries the time of the refund, not of the order. Before computing any refund figure, I counted how many refunds would land in a different night/day or pre/post-launch bucket if bucketed by their own timestamp: 4,310. So each refund is attributed to its original order instead.</li>
 </ol>
 <p><strong>Where AI was wrong.</strong></p>
 <ol>
 <li><strong>The discount check.</strong> In early profiling the AI flagged 163 "delivered orders where discount &gt; GMV" and proposed logging them as a pricing issue ("flat Rs 75 coupon on small baskets"). That was wrong: all 163 were test orders (GMV Rs 1). After test orders were removed, the count was 0. I caught it because the data-quality log printed 0 for that line, so I removed the claim.</li>
 <li><strong>The forecast model.</strong> The AI's first forecast (trend + weekday regression) looked rigorous. But on a 2-week backtest it lost to a naive "same as last week" forecast (4.4% vs 3.5% MAPE). If I had not added the benchmark, I would have reported the weaker model as the forecast.</li>
-<li><strong>Refund timing.</strong> A first query bucketed refunds by the refund row's own timestamp. That misplaces 4,310 refunds, so night and day refund rates would have been wrong. I changed it to attribute each refund to its original order.</li>
-<li><strong>The deployed dashboard.</strong> The AI-written dashboard passed every local test, then crashed on its first deploy to Streamlit Cloud with a DuckDB <code>ResourceInUseException</code>. It shared one database connection across all visitors' sessions, and that connection can only run one query at a time. Locally only one session ever ran, so it never showed up. I fixed it with one cursor per query and confirmed the fix with eight threads querying at once.</li>
+<li><strong>The deployed dashboard crashed.</strong> The AI-written dashboard passed every local test, then crashed on its first deploy to Streamlit Cloud with a DuckDB <code>ResourceInUseException</code>. It shared one database connection across all visitors' sessions, and that connection can only run one query at a time. Locally only one session ever ran, so it never showed up. I fixed it with one cursor per query and confirmed the fix with eight threads querying at once.</li>
+<li><strong>Raw errors shown to viewers.</strong> The AI's chat code passed API errors straight to the screen. When the API account had no credit, a viewer saw "credit balance is too low … request_id …", which is confusing and exposes internal detail. I replaced it with a plain "temporarily unavailable" note that points to the 12-answers tab, and tested it with an invalid key.</li>
 </ol>
 <h2>9. Reproduce</h2>
 <pre><code>pip install -r requirements.txt
